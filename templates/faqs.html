@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="admin-pad">
+    <div class="card" style="max-width: 100%;">
+        <h2 style="margin-bottom: 1.5rem;">Add Custom Rule or FAQ</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>Question / Trigger Phrase</label>
+                <input type="text" name="question" placeholder="e.g. Who created this chatbot?" required>
+            </div>
+            <div class="form-group">
+                <label>Answer / Specific Information</label>
+                <textarea name="answer" rows="3" placeholder="e.g. This chatbot was created by Jane Doe." required></textarea>
+            </div>
+            <button type="submit">Add Rule</button>
+        </form>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;">Existing Rules & FAQs</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30%;">Question</th>
+                <th>Answer</th>
+                <th style="width: 100px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for faq in faqs %}
+            <tr>
+                <td><strong>{{ faq.question }}</strong></td>
+                <td>{{ faq.answer }}</td>
+                <td>
+                    <a href="{{ url_for('delete_faq', faq_id=faq.id) }}" class="btn-danger">Remove</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

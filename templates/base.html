@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            Admin Panel
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('ai_settings') }}">AI Settings</a>
+            <a href="{{ url_for('rag_manage') }}">Knowledge Base</a>
+            <a href="{{ url_for('faqs_manage') }}">Custom FAQs / Rules</a>
+            <a href="{{ url_for('playground') }}">Playground</a>
+            <a href="{{ url_for('logout') }}" style="color: var(--danger); margin-top: 2rem;">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <button class="hamburger" onclick="toggleSidebar()">☰</button>
+            <span style="margin-left: 1rem; font-weight: bold;">Admin</span>
+        </div>
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

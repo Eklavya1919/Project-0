@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="main-content" style="margin: 0;">
+        <div class="chat-wrapper">
+            <div class="chat-header">
+                <h2>{{ site_name }}</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">{{ site_details }}</p>
+            </div>
+            
+            <div class="chat-history" id="chatBox">
+                <div class="message-row ai">
+                    <div class="message-bubble markdown-body">
+                        Hello! How can I help you today?
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-box">
+                    <input type="text" id="userInput" placeholder="Ask anything..." onkeypress="handleEnter(event)">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function handleEnter(e) {
+        if(e.key === 'Enter') sendMessage();
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('userInput');
+        const msg = input.value.trim();
+        if(!msg) return;
+        
+        const box = document.getElementById('chatBox');
+        
+        box.innerHTML += `
+            <div class="message-row user">
+                <div class="message-bubble">${msg}</div>
+            </div>
+        `;
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+        
+        const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query: msg})
+        });
+        
+        const data = await res.json();
+        const fullText = data.response || data.error;
+        const sources = data.sources || [];
+        
+        const msgId = Date.now();
+        box.innerHTML += `
+            <div class="message-row ai">
+                <div class="message-bubble markdown-body" id="msg-${msgId}"></div>
+            </div>
+        `;
+        const targetDiv = document.getElementById(`msg-${msgId}`);
+        
+        let i = 0;
+        let currentText = '';
+        
+        const typingInterval = setInterval(() => {
+            currentText += fullText.charAt(i);
+            targetDiv.innerHTML = marked.parse(currentText) + '<span class="cursor-blink"></span>';
+            box.scrollTop = box.scrollHeight;
+            i++;
+            
+            if (i >= fullText.length) {
+                clearInterval(typingInterval);
+                targetDiv.innerHTML = marked.parse(currentText);
+                
+                if (sources.length > 0) {
+                    targetDiv.innerHTML += `
+                        <div class="sources-badge">
+                            <strong>Source:</strong> ${sources.join(', ')}
+                        </div>
+                    `;
+                }
+                box.scrollTop = box.scrollHeight;
+            }
+        }, 15);
+    }
+    </script>
+</body>
+</html>

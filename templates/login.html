@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="card">
+            <h2 style="margin-bottom: 1.5rem; text-align: center;">Admin Login</h2>
+            {% if error %}
+            <p style="color: var(--danger); margin-bottom: 1rem; text-align: center;">{{ error }}</p>
+            {% endif %}
+            <form method="POST">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" style="width: 100%;">Sign In</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

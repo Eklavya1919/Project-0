@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="admin-pad">
+    
+    <div class="stats-container">
+        <div class="stat-card">
+            <h3>{{ settings.total_input_tokens }}</h3>
+            <p>Input Tokens</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ settings.total_output_tokens }}</h3>
+            <p>Output Tokens</p>
+        </div>
+        <div class="stat-card" style="border-color: var(--primary);">
+            <h3>{{ settings.total_tokens }}</h3>
+            <p style="color: var(--primary); font-weight: bold;">Total Tokens Used</p>
+        </div>
+    </div>
+
+    <div class="card" style="max-width: 600px;">
+        <h2 style="margin-bottom: 1.5rem;">General Settings</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>Site Name</label>
+                <input type="text" name="site_name" value="{{ settings.site_name }}">
+            </div>
+            <div class="form-group">
+                <label>Site Details / Welcome Message</label>
+                <textarea name="site_details" rows="4">{{ settings.site_details }}</textarea>
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" name="is_published" value="1" id="pub" style="width: auto;" {% if settings.is_published == '1' %}checked{% endif %}>
+                <label for="pub" style="margin: 0;">Publish Chatbot to Public URL</label>
+            </div>
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

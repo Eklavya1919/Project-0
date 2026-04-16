@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="admin-pad">
+    <div class="card" style="max-width: 100%;">
+        <h2 style="margin-bottom: 1.5rem;">Upload Document</h2>
+        <form method="POST" enctype="multipart/form-data" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+            <div class="form-group" style="margin: 0; flex: 1; min-width: 200px;">
+                <label>Select File (.txt, .pdf, .docx)</label>
+                <input type="file" name="document" accept=".txt,.pdf,.docx" required>
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 150px;">
+                <label>Chunk Size</label>
+                <select name="chunk_size">
+                    <option value="500" {% if chunk_size == '500' %}selected{% endif %}>500 Chars</option>
+                    <option value="1000" {% if chunk_size == '1000' %}selected{% endif %}>1000 Chars</option>
+                    <option value="2000" {% if chunk_size == '2000' %}selected{% endif %}>2000 Chars</option>
+                </select>
+            </div>
+            <button type="submit">Process</button>
+        </form>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;">Document Library</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Document Name</th>
+                <th style="width: 100px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in documents %}
+            <tr>
+                <td>
+                    <strong>{{ doc.filename }}</strong>
+                    <details>
+                        <summary>View {{ doc.chunks|length }} Chunks</summary>
+                        <ul class="chunk-list">
+                            {% for chunk in doc.chunks %}
+                            <li class="chunk-item">
+                                <div class="chunk-text">{{ chunk.text[:120] }}...</div>
+                                <a href="{{ url_for('delete_chunk', chunk_id=chunk.id) }}" class="btn-danger">Delete</a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </td>
+                <td style="vertical-align: top; padding-top: 1.2rem;">
+                    <a href="{{ url_for('delete_document', doc_id=doc.id) }}" class="btn-danger">Remove</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
